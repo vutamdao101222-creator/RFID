@@ -1,0 +1,10 @@
+{
+  "description": "Manage RFID-to-product links, run warehouse stock counts, and identify valid, unexpected, or unscanned items with clear, actionable inventory reports.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
