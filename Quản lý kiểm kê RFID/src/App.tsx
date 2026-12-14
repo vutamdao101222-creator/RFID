@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Archive,
@@ -49,7 +49,7 @@ import {
 
 type Status = "VALID" | "INVALID" | "UNEXPECTED" | "NOT_SCANNED";
 type SessionState = "ACTIVE" | "PAUSED" | "COMPLETED";
-type View = "dashboard" | "warehouse" | "products" | "prices" | "price-audit" | "tags" | "inventory" | "lists" | "reports";
+type View = "dashboard" | "warehouse" | "products" | "prices" | "price-audit" | "tags" | "inventory" | "lists" | "reports" | "reader-test";
 type PriceAuditStatus = "MATCHED" | "MISMATCH" | "PENDING";
 
 type Product = {
@@ -178,6 +178,10 @@ const navGroups: { label: string; items: { id: View; label: string; icon: typeof
       { id: "lists", label: "Danh sách kiểm kê", icon: ClipboardCheck },
       { id: "reports", label: "Báo cáo kiểm kê", icon: BarChart3 },
     ],
+  },
+  {
+    label: "THIẾT BỊ",
+    items: [{ id: "reader-test", label: "Test RFID / NFC", icon: Radio, badge: "C5" }],
   },
 ];
 
@@ -565,6 +569,105 @@ function InventoryPage() {
   );
 }
 
+type ReaderTag = { id: string; reads: number; lastSeen: string; rssi: number };
+
+function ReaderTestPage() {
+  const [mode, setMode] = useState<"UHF RFID" | "NFC">("UHF RFID");
+  const [running, setRunning] = useState(false);
+  const [tags, setTags] = useState<ReaderTag[]>([]);
+  const [totalReads, setTotalReads] = useState(0);
+  const [input, setInput] = useState("");
+  const [elapsed, setElapsed] = useState(0);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (!running || startedAt === null) return;
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 500);
+    return () => window.clearInterval(timer);
+  }, [running, startedAt]);
+
+  const recordRead = (rawId: string) => {
+    const id = rawId.trim().replace(/\s+/g, "").toUpperCase();
+    if (!id) return;
+    const lastSeen = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+    const rssi = -35 - Math.floor(Math.random() * 48);
+    setTags((current) => {
+      const found = current.find((tag) => tag.id === id);
+      return found
+        ? [{ ...found, reads: found.reads + 1, lastSeen, rssi }, ...current.filter((tag) => tag.id !== id)]
+        : [{ id, reads: 1, lastSeen, rssi }, ...current];
+    });
+    setTotalReads((count) => count + 1);
+  };
+  const submit = () => { recordRead(input); setInput(""); };
+  const simulateBurst = () => {
+    if (!running) setRunning(true);
+    if (startedAt === null) setStartedAt(Date.now() - elapsed * 1000);
+    ["E200341201A01901", "E200341201A01902", "E200341201A01903", "E200341201A01901", "E200341201A01904", "E200341201A01905", "E200341201A01902"].forEach((id, index) => {
+      window.setTimeout(() => recordRead(id), index * 90);
+    });
+  };
+  const toggleRunning = () => {
+    if (running) setRunning(false);
+    else {
+      setStartedAt(Date.now() - elapsed * 1000);
+      setRunning(true);
+    }
+  };
+  const reset = () => { setRunning(false); setTags([]); setTotalReads(0); setElapsed(0); setStartedAt(null); setInput(""); };
+  const formatElapsed = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+  const summary: { label: string; value: string | number; icon: typeof Tag }[] = [
+    { label: "Thẻ duy nhất", value: tags.length, icon: Tag },
+    { label: "Tổng lượt đọc", value: totalReads, icon: Radio },
+    { label: "Đọc trùng", value: Math.max(0, totalReads - tags.length), icon: RefreshCw },
+    { label: "Thời gian", value: formatElapsed, icon: Clock3 },
+  ];
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div><p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-blue-600">Chainway C5 · Device lab</p><h1 className="page-title">Kiểm tra đầu đọc RFID / NFC</h1><p className="page-subtitle">Đọc thử thẻ, xem số thẻ duy nhất và số lượt nhận được từ đầu đọc.</p></div>
+        <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] font-semibold text-amber-800"><span className="h-2 w-2 rounded-full bg-amber-500" /> Chưa kết nối SDK Chainway</div>
+      </div>
+
+      <section className="overflow-hidden rounded-2xl bg-[#0b2447] text-white shadow-lg shadow-blue-950/10">
+        <div className="flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-4"><div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-blue-500/20 text-blue-200"><Radio className="h-6 w-6" /></div><div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-blue-200/70">Chế độ đọc</p><div className="mt-2 flex rounded-lg bg-white/10 p-1">
+            {(["UHF RFID", "NFC"] as const).map((item) => <button key={item} onClick={() => setMode(item)} className={`rounded-md px-4 py-2 text-xs font-bold transition ${mode === item ? "bg-white text-blue-900 shadow" : "text-blue-100 hover:bg-white/10"}`}>{item}</button>)}
+          </div></div></div>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={toggleRunning} className={`flex h-10 items-center gap-2 rounded-lg px-4 text-xs font-bold transition ${running ? "bg-amber-400 text-amber-950 hover:bg-amber-300" : "bg-emerald-400 text-emerald-950 hover:bg-emerald-300"}`}>{running ? <CirclePause className="h-4 w-4" /> : <CirclePlay className="h-4 w-4" />}{running ? "Tạm dừng" : "Bắt đầu đọc"}</button>
+            <button onClick={simulateBurst} className="flex h-10 items-center gap-2 rounded-lg border border-white/20 px-4 text-xs font-semibold text-white hover:bg-white/10"><Play className="h-3.5 w-3.5 fill-current" /> Đọc thử 7 lượt</button>
+            <button onClick={reset} className="flex h-10 items-center gap-2 rounded-lg border border-white/20 px-3 text-xs font-semibold text-blue-100 hover:bg-white/10"><RefreshCw className="h-3.5 w-3.5" /> Làm mới</button>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 border-t border-white/10 sm:grid-cols-4">
+          {summary.map(({ label, value, icon: Icon }) => <div key={label} className="flex items-center gap-3 border-b border-r border-white/10 px-5 py-4 sm:border-b-0"><div className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-blue-200"><Icon className="h-4 w-4" /></div><div><p className="text-[9px] font-semibold uppercase tracking-wide text-blue-100/60">{label}</p><p className="mt-0.5 text-xl font-bold tabular-nums">{value}</p></div></div>)}
+        </div>
+      </section>
+
+      <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
+        <section className="panel p-5">
+          <h2 className="section-title"><Tag className="section-icon" /> Nhận mã thẻ</h2>
+          <p className="section-subtitle">Thử nhập mã hoặc dùng bàn phím giả lập của đầu đọc (mã + Enter).</p>
+          <form onSubmit={(event) => { event.preventDefault(); submit(); }} className="mt-5 space-y-3">
+            <label htmlFor="reader-tag-input" className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{mode === "UHF RFID" ? "EPC / mã RFID" : "UID / mã NFC"}</label>
+            <input id="reader-tag-input" value={input} onChange={(event) => setInput(event.target.value)} placeholder={mode === "UHF RFID" ? "Ví dụ: E200341201A01901" : "Ví dụ: 04A1B2C3D4"} className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 font-mono text-xs font-semibold outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+            <button disabled={!input.trim()} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-40"><Plus className="h-4 w-4" /> Ghi nhận lượt đọc</button>
+          </form>
+          <div className="mt-5 rounded-lg border border-blue-100 bg-blue-50/70 p-3.5"><p className="text-[10px] font-bold text-blue-900">Đang chờ dữ liệu từ thiết bị</p><p className="mt-1 text-[10px] leading-5 text-blue-800/70">Màn hình này nhận được mã khi C5 gửi qua bàn phím giả lập. Để đọc UHF/NFC trực tiếp cần nối Android với SDK hoặc broadcast của Chainway.</p></div>
+        </section>
+
+        <section className="panel overflow-hidden">
+          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4"><div><h2 className="section-title"><FileSpreadsheet className="section-icon" /> Thẻ đã đọc</h2><p className="section-subtitle">{tags.length} mã khác nhau · sắp xếp theo lần đọc gần nhất</p></div><span className={`rounded-full px-2.5 py-1 text-[9px] font-bold ${running ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{running ? "ĐANG ĐỌC" : "ĐÃ DỪNG"}</span></div>
+          <div className="max-h-[390px] overflow-auto">
+            {tags.length ? <table className="data-table"><thead className="sticky top-0"><tr><th>Mã thẻ</th><th>Lượt</th><th>RSSI</th><th>Lần cuối</th></tr></thead><tbody>{tags.map((tag) => <tr key={tag.id}><td className="font-mono text-[10px] font-bold text-slate-700">{tag.id}</td><td><span className="rounded-md bg-blue-50 px-2 py-1 text-[10px] font-bold text-blue-700">{tag.reads}</span></td><td className="text-slate-500">{tag.rssi} dBm</td><td className="text-slate-500">{tag.lastSeen}</td></tr>)}</tbody></table> : <div className="grid min-h-56 place-items-center px-6 text-center"><div><div className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-slate-50 text-slate-300"><Radio className="h-5 w-5" /></div><p className="mt-3 text-xs font-semibold text-slate-600">Chưa nhận được thẻ nào</p><p className="mt-1 text-[10px] text-slate-400">Bắt đầu đọc hoặc nhấn “Đọc thử 7 lượt”.</p></div></div>}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
 function WarehousePage({ products, onTransfer }: { products: Product[]; onTransfer: (sku: string, from: "warehouseStock" | "displayStock", to: "warehouseStock" | "displayStock", quantity: number) => boolean }) {
   const [query, setQuery] = useState("");
   const [movement, setMovement] = useState<"ALL" | "IN" | "OUT">("ALL");
@@ -795,6 +898,7 @@ export default function App() {
         <Topbar onMenu={() => setMenuOpen(true)} view={view} />
         <main className="mx-auto max-w-[1680px] p-4 sm:p-6 lg:p-7">
           {view === "inventory" && <InventoryPage />}
+          {view === "reader-test" && <ReaderTestPage />}
           {view === "dashboard" && <DashboardPage products={products} onNavigate={setView} />}
           {view === "warehouse" && <WarehousePage products={products} onTransfer={transferStock} />}
           {view === "products" && <ProductsPage products={products} />}
