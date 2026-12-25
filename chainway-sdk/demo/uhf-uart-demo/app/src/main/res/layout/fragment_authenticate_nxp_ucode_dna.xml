@@ -1,0 +1,522 @@
+<?xml version="1.0" encoding="utf-8"?>
+ <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="fill_parent"
+     android:layout_height="fill_parent"
+     xmlns:tools="http://schemas.android.com/tools"
+     android:scrollbars="vertical"
+     tools:context=".fragment.AuthenticateNxpUcodeDnaFragment">
+
+    <LinearLayout
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Filtered Operations Group: Filter + AES Authenticate + Read/Write/Activate -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/rectangle_bg"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:layout_marginBottom="8dp">
+
+            <!-- Filter Section -->
+            <CheckBox
+                android:id="@+id/cb_filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_checkbox"
+                android:textColor="@drawable/check_text_color"
+                android:textSize="19sp" />
+
+            <!-- Filter Content (hidden by default) -->
+            <LinearLayout
+                android:id="@+id/layoutFilterContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:paddingBottom="8dp">
+
+                 <LinearLayout
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content">
+
+                     <TextView
+                         android:layout_width="wrap_content"
+                         android:layout_height="wrap_content"
+                         android:text="@string/tvPtr" />
+
+                     <EditText
+                         android:id="@+id/etPtr_filter"
+                         android:layout_width="fill_parent"
+                         android:layout_height="wrap_content"
+                         android:layout_weight="1"
+                         android:inputType="numberSigned"
+                         android:text="32" />
+
+                     <TextView
+                         android:layout_width="wrap_content"
+                         android:layout_height="wrap_content"
+                         android:layout_marginRight="30dp"
+                         android:text="(bit)" />
+
+                     <TextView
+                         android:layout_width="wrap_content"
+                         android:layout_height="wrap_content"
+                         android:text="@string/tvLen" />
+
+                     <EditText
+                         android:id="@+id/etLen_filter"
+                         android:layout_width="fill_parent"
+                         android:layout_height="wrap_content"
+                         android:layout_weight="1"
+                         android:inputType="numberSigned"
+                         android:text="0" />
+
+                     <TextView
+                         android:layout_width="wrap_content"
+                         android:layout_height="wrap_content"
+                         android:text="(bit)" />
+                 </LinearLayout>
+
+                 <LinearLayout
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content">
+
+                     <TextView
+                         android:layout_width="wrap_content"
+                         android:layout_height="wrap_content"
+                         android:text="@string/tvData_Read" />
+
+                     <EditText
+                         android:id="@+id/etData_filter"
+                         android:layout_width="fill_parent"
+                         android:layout_height="wrap_content"
+                         android:hint=""
+                         android:inputType="textNoSuggestions"
+                         android:singleLine="true" />
+                 </LinearLayout>
+
+                 <RadioGroup
+                     android:layout_width="match_parent"
+                     android:layout_height="wrap_content"
+                     android:orientation="horizontal">
+
+                     <RadioButton
+                         android:id="@+id/rbEPC_filter"
+                         android:layout_width="0dp"
+                         android:layout_height="30dp"
+                         android:layout_weight="1"
+                         android:background="@drawable/rb_bg"
+                         android:button="@null"
+                         android:checked="true"
+                         android:gravity="center"
+                         android:text="EPC"
+                         android:textColor="@drawable/check_text_color" />
+
+                     <RadioButton
+                         android:id="@+id/rbTID_filter"
+                         android:layout_width="0dp"
+                         android:layout_height="30dp"
+                         android:layout_marginLeft="10dp"
+                         android:layout_weight="1"
+                         android:background="@drawable/rb_bg"
+                         android:button="@null"
+                         android:checked="false"
+                         android:gravity="center"
+                         android:text="TID"
+                         android:textColor="@drawable/check_text_color" />
+
+                     <RadioButton
+                         android:id="@+id/rbUser_filter"
+                         android:layout_width="0dp"
+                         android:layout_height="30dp"
+                         android:layout_marginLeft="10dp"
+                         android:layout_weight="1"
+                         android:background="@drawable/rb_bg"
+                         android:button="@null"
+                         android:checked="false"
+                         android:gravity="center"
+                         android:text="USER"
+                         android:textColor="@drawable/check_text_color" />
+
+                 </RadioGroup>
+
+            </LinearLayout>
+
+            <!-- AES Authenticate Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="35dp"
+                android:background="@color/green2"
+                android:gravity="center|left"
+                android:paddingLeft="5dp"
+                android:text="AES Authenticate"
+                android:textSize="18sp"
+                android:layout_marginTop="10dp" />
+
+             <!-- KeyId RadioGroup -->
+             <TextView
+                 android:layout_width="wrap_content"
+                 android:layout_height="wrap_content"
+                 android:text="KeyId:"
+                 android:textSize="16sp"
+                 android:layout_marginTop="8dp" />
+
+             <RadioGroup
+                 android:id="@+id/rgKeyIdAuth"
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+                 android:orientation="horizontal">
+
+                 <RadioButton
+                     android:id="@+id/rbKeyId0Auth"
+                     android:layout_width="0dp"
+                     android:layout_height="30dp"
+                     android:layout_weight="1"
+                     android:background="@drawable/rb_bg"
+                     android:button="@null"
+                     android:checked="true"
+                     android:gravity="center"
+                     android:text="KeyID 0"
+                     android:textColor="@drawable/check_text_color" />
+
+                 <RadioButton
+                     android:id="@+id/rbKeyId1Auth"
+                     android:layout_width="0dp"
+                     android:layout_height="30dp"
+                     android:layout_marginLeft="10dp"
+                     android:layout_weight="1"
+                     android:background="@drawable/rb_bg"
+                     android:button="@null"
+                     android:checked="false"
+                     android:gravity="center"
+                     android:text="KeyID 1"
+                     android:textColor="@drawable/check_text_color" />
+
+             </RadioGroup>
+
+             <!-- IChallenge_TAM1 -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:padding="5dp">
+
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:text="Message:"
+                     android:textSize="16sp" />
+
+                 <EditText
+                     android:id="@+id/EtData"
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content"
+                     android:hint="10 bytes"
+                     android:inputType="textMultiLine"
+                     android:singleLine="false" />
+             </LinearLayout>
+
+             <!-- Result Data -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:padding="5dp">
+
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:text="Data:"
+                     android:textSize="16sp" />
+
+                 <EditText
+                     android:editable="false"
+                     android:id="@+id/EtReslutData"
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content"
+                     android:hint="Authentication Result (hex)"
+                     android:inputType="textMultiLine"
+                     android:singleLine="false" />
+             </LinearLayout>
+
+             <!-- Authenticate Button -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:layout_marginHorizontal="10dp"
+                 android:layout_marginTop="10dp">
+
+                 <Button
+                     android:id="@+id/btnAuthenticate"
+                     android:layout_width="0dp"
+                     android:layout_height="wrap_content"
+                     android:layout_weight="1"
+                     android:background="@drawable/button_bg"
+                     android:text="Authenticate"
+                     android:textColor="@color/white" />
+
+            </LinearLayout>
+
+            <!-- Read/Write/Activate Section -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="35dp"
+                android:background="@color/green2"
+                android:gravity="center|left"
+                android:paddingLeft="5dp"
+                android:text="Read/Write/Activate"
+                android:textSize="18sp"
+                android:layout_marginTop="10dp" />
+
+             <!-- KeyId RadioGroup -->
+             <TextView
+                 android:layout_width="wrap_content"
+                 android:layout_height="wrap_content"
+                 android:text="KeyId:"
+                 android:textSize="16sp"
+                 android:layout_marginTop="8dp" />
+
+             <RadioGroup
+                 android:id="@+id/rgKeyId"
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+                 android:orientation="horizontal">
+
+                 <RadioButton
+                     android:id="@+id/rbKeyId0"
+                     android:layout_width="0dp"
+                     android:layout_height="30dp"
+                     android:layout_weight="1"
+                     android:background="@drawable/rb_bg"
+                     android:button="@null"
+                     android:checked="true"
+                     android:gravity="center"
+                     android:text="KeyID 0"
+                     android:textColor="@drawable/check_text_color" />
+
+                 <RadioButton
+                     android:id="@+id/rbKeyId1"
+                     android:layout_width="0dp"
+                     android:layout_height="30dp"
+                     android:layout_marginLeft="10dp"
+                     android:layout_weight="1"
+                     android:background="@drawable/rb_bg"
+                     android:button="@null"
+                     android:checked="false"
+                     android:gravity="center"
+                     android:text="KeyID 1"
+                     android:textColor="@drawable/check_text_color" />
+
+             </RadioGroup>
+
+             <!-- Data Field -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:padding="5dp">
+
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:text="Data:"
+                     android:textSize="16sp" />
+
+                 <EditText
+                     android:id="@+id/etRwaData"
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content"
+                     android:hint="Key data (32 hex chars)"
+                     android:inputType="textNoSuggestions"
+                     android:singleLine="true" />
+             </LinearLayout>
+
+             <!-- Buttons -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:layout_marginHorizontal="10dp"
+                 android:layout_marginTop="10dp"
+                 android:orientation="horizontal">
+
+                 <Button
+                     android:id="@+id/btnRead"
+                     android:layout_width="0dp"
+                     android:layout_height="wrap_content"
+                     android:layout_weight="1"
+                     android:background="@drawable/button_bg"
+                     android:text="Read"
+                     android:textColor="@color/white"
+                     android:layout_marginRight="5dp" />
+
+                 <Button
+                     android:id="@+id/btnWrite"
+                     android:layout_width="0dp"
+                     android:layout_height="wrap_content"
+                     android:layout_weight="1"
+                     android:background="@drawable/button_bg"
+                     android:text="Write"
+                     android:textColor="@color/white"
+                     android:layout_marginRight="5dp" />
+
+                 <Button
+                     android:id="@+id/btnActivate"
+                     android:layout_width="0dp"
+                     android:layout_height="wrap_content"
+                     android:layout_weight="1"
+                     android:background="@drawable/button_bg"
+                     android:text="Activate"
+                     android:textColor="@color/white" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+        <!-- End of Filtered Operations Group -->
+
+        <!-- AES Decode Section (Independent) -->
+        <LinearLayout
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:background="@drawable/rectangle_bg"
+             android:orientation="vertical"
+             android:padding="8dp"
+             android:layout_marginBottom="8dp">
+
+            <!-- Title -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="35dp"
+                android:background="@color/green2"
+                android:gravity="center|left"
+                android:paddingLeft="5dp"
+                android:text="AES Decode"
+                android:textSize="18sp" />
+
+             <!-- Key -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:padding="5dp">
+
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:text="Key:"
+                     android:textSize="16sp" />
+
+                 <EditText
+                     android:id="@+id/etAesKey"
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content"
+                     android:hint="16 bytes (32 hex chars)"
+                     android:inputType="textNoSuggestions"
+                     android:singleLine="true" />
+             </LinearLayout>
+
+             <!-- Data -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:padding="5dp">
+
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:text="Data:"
+                     android:textSize="16sp" />
+
+                 <EditText
+                     android:id="@+id/etAesData"
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content"
+                     android:hint="16 bytes (32 hex chars)"
+                     android:inputType="textNoSuggestions"
+                     android:singleLine="true" />
+             </LinearLayout>
+
+             <!-- C_TAM1 -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:padding="5dp">
+
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:text="C_TAM1:"
+                     android:textSize="16sp" />
+
+                 <EditText
+                     android:id="@+id/etCtam1"
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content"
+                     android:hint="2 bytes"
+                     android:inputType="textNoSuggestions"
+                     android:singleLine="true" />
+             </LinearLayout>
+
+             <!-- TRnd_TAM1 -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:padding="5dp">
+
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:text="TRnd_TAM1:"
+                     android:textSize="16sp" />
+
+                 <EditText
+                     android:id="@+id/etTrndTam1"
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content"
+                     android:hint="4 bytes"
+                     android:inputType="textNoSuggestions"
+                     android:singleLine="true" />
+             </LinearLayout>
+
+             <!-- Message -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:padding="5dp">
+
+                 <TextView
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:text="Message:"
+                     android:textSize="16sp" />
+
+                 <EditText
+                     android:id="@+id/etAesMessage"
+                     android:layout_width="fill_parent"
+                     android:layout_height="wrap_content"
+                     android:hint="10 bytes"
+                     android:inputType="textNoSuggestions"
+                     android:singleLine="true" />
+             </LinearLayout>
+
+             <!-- Decode Button -->
+             <LinearLayout
+                 android:layout_width="fill_parent"
+                 android:layout_height="wrap_content"
+                 android:layout_marginHorizontal="10dp"
+                 android:layout_marginTop="10dp">
+
+                 <Button
+                     android:id="@+id/btnDecode"
+                     android:layout_width="0dp"
+                     android:layout_height="wrap_content"
+                     android:layout_weight="1"
+                     android:background="@drawable/button_bg"
+                     android:text="Decode"
+                     android:textColor="@color/white" />
+
+             </LinearLayout>
+
+         </LinearLayout>
+
+     </LinearLayout>
+
+ </ScrollView>
