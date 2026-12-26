@@ -9,6 +9,9 @@ vite.config.*.timestamp-*
 *-debug.log*
 logs/
 *.log
+backend/*.sqlite3
+backend/*.sqlite3-*
+backend/__pycache__/
 .claude-replay.*
 .tmp-*
 /.figma/design-context/

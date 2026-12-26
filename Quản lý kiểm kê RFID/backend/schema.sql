@@ -1,0 +1,108 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS products (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  unit TEXT NOT NULL DEFAULT '',
+  extra_json TEXT NOT NULL DEFAULT '{}',
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS rfid_tags (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  epc TEXT NOT NULL UNIQUE,
+  product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+  tid TEXT NOT NULL DEFAULT '',
+  user_memory TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS devices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  device_code TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL DEFAULT '',
+  serial_number TEXT NOT NULL DEFAULT '',
+  ip_address TEXT NOT NULL DEFAULT '',
+  app_version TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'offline',
+  last_seen_at TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS scan_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_code TEXT NOT NULL UNIQUE,
+  operator_name TEXT NOT NULL DEFAULT '',
+  device_id INTEGER REFERENCES devices(id) ON DELETE SET NULL,
+  started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ended_at TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  total_epc INTEGER NOT NULL DEFAULT 0,
+  known_epc INTEGER NOT NULL DEFAULT 0,
+  unknown_epc INTEGER NOT NULL DEFAULT 0,
+  notes TEXT NOT NULL DEFAULT '',
+  client_id TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS scan_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id INTEGER NOT NULL REFERENCES scan_sessions(id) ON DELETE CASCADE,
+  epc TEXT NOT NULL,
+  tag_id INTEGER REFERENCES rfid_tags(id) ON DELETE SET NULL,
+  product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+  product_code TEXT NOT NULL DEFAULT '',
+  product_name TEXT NOT NULL DEFAULT '',
+  tid TEXT NOT NULL DEFAULT '',
+  rssi REAL,
+  first_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  read_count INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'unknown',
+  UNIQUE(session_id, epc)
+);
+
+CREATE TABLE IF NOT EXISTS scan_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id INTEGER NOT NULL REFERENCES scan_sessions(id) ON DELETE CASCADE,
+  epc TEXT NOT NULL,
+  tag_id INTEGER REFERENCES rfid_tags(id) ON DELETE SET NULL,
+  product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+  rssi REAL,
+  scanned_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  source TEXT NOT NULL DEFAULT 'android',
+  client_event_id TEXT UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS import_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  file_name TEXT NOT NULL,
+  mode TEXT NOT NULL DEFAULT 'update',
+  sheet_name TEXT NOT NULL DEFAULT '',
+  total_rows INTEGER NOT NULL DEFAULT 0,
+  success_rows INTEGER NOT NULL DEFAULT 0,
+  error_rows INTEGER NOT NULL DEFAULT 0,
+  new_products INTEGER NOT NULL DEFAULT 0,
+  updated_products INTEGER NOT NULL DEFAULT 0,
+  new_tags INTEGER NOT NULL DEFAULT 0,
+  updated_tags INTEGER NOT NULL DEFAULT 0,
+  error_json TEXT NOT NULL DEFAULT '[]',
+  imported_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_tags_product ON rfid_tags(product_id);
+CREATE INDEX IF NOT EXISTS idx_tags_epc ON rfid_tags(epc);
+CREATE INDEX IF NOT EXISTS idx_sessions_started ON scan_sessions(started_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_status ON scan_sessions(status);
+CREATE INDEX IF NOT EXISTS idx_items_session ON scan_items(session_id);
+CREATE INDEX IF NOT EXISTS idx_items_product ON scan_items(product_id);
+CREATE INDEX IF NOT EXISTS idx_logs_session_time ON scan_logs(session_id, scanned_at);
+CREATE INDEX IF NOT EXISTS idx_logs_epc ON scan_logs(epc);
